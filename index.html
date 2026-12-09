@@ -46,19 +46,8 @@
     rel="stylesheet"
   />
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Montserrat', 'system-ui', '-apple-system', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
+  <!-- Tailwind CSS (pre-built, no CDN) -->
+  <link rel="stylesheet" href="tailwind.css" />
 
   <!-- Bootstrap Icons (LinkedIn brand icon; Lucide no longer includes brand logos) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
@@ -218,7 +207,7 @@
         <button
           type="button"
           onclick="switchView('home', 'contact')"
-          class="hidden sm:inline-flex items-center px-4 py-2 rounded-lg text-xs font-bold bg-white text-[#1273D1] hover:bg-[#D4B26A] hover:text-slate-950 shadow-sm transition-colors"
+          class="hidden sm:inline-flex items-center px-4 py-2 rounded-lg text-xs font-bold bg-white text-[#111111] hover:bg-[#D4B26A] hover:text-slate-950 shadow-sm transition-colors"
         >
           Contact Me
         </button>
@@ -264,7 +253,7 @@
         <i data-lucide="terminal" class="w-4 h-4"></i>
         Technical SEO &amp; Deployment Specs
       </button>
-      <button type="button" onclick="switchView('home', 'contact')" class="block w-full text-center mt-2 px-4 py-2.5 rounded-lg text-sm font-bold bg-white text-[#1273D1]">
+      <button type="button" onclick="switchView('home', 'contact')" class="block w-full text-center mt-2 px-4 py-2.5 rounded-lg text-sm font-bold bg-white text-[#111111]">
         Contact Me
       </button>
     </div>
@@ -313,7 +302,7 @@
             <button
               type="button"
               onclick="switchView('home', 'current-projects')"
-              class="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg text-sm font-bold bg-white text-[#1273D1] hover:bg-[#D4B26A] hover:text-slate-950 shadow-md transition-all"
+              class="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg text-sm font-bold bg-white text-[#111111] hover:bg-[#D4B26A] hover:text-slate-950 shadow-md transition-all"
             >
               Explore My Projects
               <i data-lucide="arrow-right" class="w-4 h-4"></i>
@@ -600,7 +589,7 @@
          ==================================================================== -->
     <section
       id="current-projects"
-      class="bg-gradient-to-b from-[#1A88F0] to-[#1174D0] text-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8"
+      class="bg-gradient-to-b from-[#111111] to-[#0A0A0A] text-white py-16 sm:py-24 px-4 sm:px-6 lg:px-8"
     >
       <div class="max-w-7xl mx-auto">
         <div class="text-center max-w-2xl mx-auto mb-10">
@@ -977,7 +966,7 @@
                   <a
                     href="/Adarsh_PS_SEO_Analyst_CV.pdf"
                     download="Adarsh_PS_SEO_Analyst_CV.pdf"
-                    class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-white text-[#1273D1] hover:bg-neutral-100 transition-colors"
+                    class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-white text-[#111111] hover:bg-neutral-100 transition-colors"
                   >
                     <i data-lucide="download" class="w-4 h-4"></i>
                     Download CV (PDF)
@@ -1137,7 +1126,7 @@
             <a
               href="/Adarsh_PS_SEO_Analyst_CV.pdf"
               download="Adarsh_PS_SEO_Analyst_CV.pdf"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-white text-[#1273D1] hover:bg-neutral-100 transition-colors shadow-sm"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-white text-[#111111] hover:bg-neutral-100 transition-colors shadow-sm"
             >
               <i data-lucide="download" class="w-4 h-4"></i>
               Download PDF
