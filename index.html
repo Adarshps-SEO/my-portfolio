@@ -1353,15 +1353,24 @@
        PORTFOLIO DATA & INTERACTIVE APPLICATION LOGIC
        ====================================================================== -->
   <script>
-    /* CONTACT FORM SETUP
-       - Static hosting (GitHub Pages, Netlify, Vercel, etc. — no PHP):
-         paste your free Web3Forms access key below (get it at https://web3forms.com).
-       - PHP hosting (Hostinger, cPanel): leave the key empty and upload mailer.php. */
+    /* CONTACT FORM SETUP (works on static hosting — no PHP needed)
+       Default: FormSubmit sends every inquiry to CONTACT_RECIPIENT.
+         -> The FIRST submission triggers an "Activate Form" email to that inbox. Click it once, done.
+       Optional: paste a Web3Forms access key (https://web3forms.com) to use Web3Forms instead.
+       Only if the site moves to PHP hosting: set FORM_BACKEND = 'php' and upload mailer.php. */
+    const CONTACT_RECIPIENT = 'adarshpsseo@gmail.com';
     const WEB3FORMS_ACCESS_KEY = 'PASTE_YOUR_WEB3FORMS_ACCESS_KEY';
-    const USE_WEB3FORMS = /^[0-9a-f-]{36}$/i.test(WEB3FORMS_ACCESS_KEY);
-    const CONTACT_FORM_ENDPOINT = USE_WEB3FORMS
-      ? 'https://api.web3forms.com/submit'
-      : new URL('mailer.php', window.location.href).toString();
+    const FORM_BACKEND = 'auto'; // 'auto' | 'php'
+
+    const W3F_KEY = WEB3FORMS_ACCESS_KEY.trim();
+    const ACTIVE_BACKEND = FORM_BACKEND === 'php'
+      ? 'php'
+      : (W3F_KEY && !/^PASTE_/i.test(W3F_KEY) ? 'web3forms' : 'formsubmit');
+    const CONTACT_FORM_ENDPOINT = {
+      web3forms: 'https://api.web3forms.com/submit',
+      formsubmit: 'https://formsubmit.co/ajax/' + CONTACT_RECIPIENT,
+      php: new URL('mailer.php', window.location.href).toString()
+    }[ACTIVE_BACKEND];
 
     /* --------------------------------------------------------------------
 1. STRUCTURED PORTFOLIO DATA
@@ -2351,7 +2360,7 @@
       }
 
       // 2. PHP cannot run when the page is opened as a local file
-      if (!USE_WEB3FORMS && window.location.protocol === 'file:') {
+      if (ACTIVE_BACKEND === 'php' && window.location.protocol === 'file:') {
         showStatus('error', 'The form only works when the site is opened from a PHP web server (not as a local file).', true);
         return;
       }
@@ -2364,15 +2373,15 @@
       const timer = setTimeout(() => controller.abort(), 30000);
 
       try {
+        const subjectLine = 'New Portfolio Inquiry: ' + inquiry + ' (' + name + ')';
         let requestOptions;
-        if (USE_WEB3FORMS) {
-          // Web3Forms: works on any static host, no server code needed
+        if (ACTIVE_BACKEND === 'web3forms') {
           requestOptions = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({
-              access_key: WEB3FORMS_ACCESS_KEY,
-              subject: 'New Portfolio Inquiry: ' + inquiry + ' (' + name + ')',
+              access_key: W3F_KEY,
+              subject: subjectLine,
               from_name: 'Adarsh P S Portfolio',
               name: name,
               email: email,
@@ -2381,8 +2390,23 @@
               message: message
             })
           };
+        } else if (ACTIVE_BACKEND === 'formsubmit') {
+          requestOptions = {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              _subject: subjectLine,
+              _template: 'table',
+              _captcha: 'false',
+              _replyto: email,
+              Name: name,
+              Email: email,
+              'Inquiry Type': inquiry,
+              'Website URL': website || 'Not provided',
+              Message: message
+            })
+          };
         } else {
-          // mailer.php: standard form encoding passes ModSecurity/WAF rules
           requestOptions = {
             method: 'POST',
             headers: {
@@ -2406,13 +2430,20 @@
           let reason = 'The server returned an unexpected response (HTTP ' + res.status + ').';
           if (res.status === 404) reason = 'mailer.php was not found on the server. Upload it next to index.html.';
           else if (rawText.trim().startsWith('<?php')) reason = 'PHP is not running on this hosting, so the form cannot send.';
-          else if (res.status === 405) reason = 'This hosting does not run PHP, so mailer.php cannot send. Add a Web3Forms access key in index.html (see CONTACT FORM SETUP).';
+          else if (res.status === 405) reason = 'This hosting does not run PHP. Set FORM_BACKEND to \'auto\' in index.html (CONTACT FORM SETUP).';
           console.error('Contact form raw response:', rawText.slice(0, 500));
           showStatus('error', reason, true);
           return;
         }
 
-        if (res.ok && result.success) {
+        // FormSubmit returns success as the string "true"/"false"
+        const ok = result.success === true || result.success === 'true';
+        if (!ok && /activat/i.test(result.message || '')) {
+          showStatus('info', 'Almost ready: an "Activate Form" email was sent to ' + CONTACT_RECIPIENT +
+            '. Click the link in it once, then submit again. (One-time setup.)');
+          return;
+        }
+        if (res.ok && ok) {
           showStatus('success', result.message || 'Thank you for reaching out. Your message has been sent successfully.');
           form.reset();
         } else {
