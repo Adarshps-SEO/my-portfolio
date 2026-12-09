@@ -1040,8 +1040,10 @@
                       </label>
                       <input
                         id="contact-website"
-                        type="url"
-                        placeholder="https://example.com"
+                        type="text"
+                        inputmode="url"
+                        autocomplete="url"
+                        placeholder="example.com"
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F5F3EE]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#1683E6]"
                       />
                     </div>
@@ -1060,7 +1062,13 @@
                     ></textarea>
                   </div>
 
-                  <div id="contact-form-status" role="status" class="hidden p-3.5 rounded-xl text-xs sm:text-sm mb-4 border"></div>
+                  <!-- Honeypot (hidden from humans, bots fill it) -->
+                  <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+                    <label for="contact-company-website">Leave this field empty</label>
+                    <input id="contact-company-website" type="text" name="company_website" tabindex="-1" autocomplete="off" />
+                  </div>
+
+                  <div id="contact-form-status" role="status" aria-live="polite" class="hidden p-3.5 rounded-xl text-xs sm:text-sm mb-4 border"></div>
 
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <button
@@ -1345,8 +1353,15 @@
        PORTFOLIO DATA & INTERACTIVE APPLICATION LOGIC
        ====================================================================== -->
   <script>
-    // Connected to mailer.php in the same directory
-    const CONTACT_FORM_ENDPOINT = 'mailer.php';
+    /* CONTACT FORM SETUP
+       - Static hosting (GitHub Pages, Netlify, Vercel, etc. — no PHP):
+         paste your free Web3Forms access key below (get it at https://web3forms.com).
+       - PHP hosting (Hostinger, cPanel): leave the key empty and upload mailer.php. */
+    const WEB3FORMS_ACCESS_KEY = 'PASTE_YOUR_WEB3FORMS_ACCESS_KEY';
+    const USE_WEB3FORMS = /^[0-9a-f-]{36}$/i.test(WEB3FORMS_ACCESS_KEY);
+    const CONTACT_FORM_ENDPOINT = USE_WEB3FORMS
+      ? 'https://api.web3forms.com/submit'
+      : new URL('mailer.php', window.location.href).toString();
 
     /* --------------------------------------------------------------------
 1. STRUCTURED PORTFOLIO DATA
@@ -2277,72 +2292,145 @@
 4. CONTACT FORM & CLIPBOARD UTILITIES
        -------------------------------------------------------------------- */
     async function handleContactFormSubmit(event) {
-  event.preventDefault();
-  const form = document.getElementById('portfolio-contact-form');
-  const submitBtn = form.querySelector('button[type="submit"]');
-  const originalBtnHTML = submitBtn.innerHTML;
+      event.preventDefault();
 
-  const name = document.getElementById('contact-name').value.trim();
-  const email = document.getElementById('contact-email').value.trim();
-  const inquiry = document.getElementById('contact-inquiry').value;
-  const website = document.getElementById('contact-website').value.trim();
-  const message = document.getElementById('contact-message').value.trim();
-  const statusBox = document.getElementById('contact-form-status');
+      const form = document.getElementById('portfolio-contact-form');
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const statusBox = document.getElementById('contact-form-status');
+      const originalBtnHTML = submitBtn.innerHTML;
 
-  const showStatus = (type, text) => {
-    statusBox.classList.remove(
-      'hidden',
-      'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
-      'bg-rose-50', 'border-rose-200', 'text-rose-800',
-      'bg-sky-50', 'border-sky-200', 'text-sky-900'
-    );
-    if (type === 'success') {
-      statusBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-    } else if (type === 'error') {
-      statusBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
-    } else {
-      statusBox.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900');
+      const name = document.getElementById('contact-name').value.trim();
+      const email = document.getElementById('contact-email').value.trim();
+      const inquiry = document.getElementById('contact-inquiry').value;
+      let website = document.getElementById('contact-website').value.trim();
+      const message = document.getElementById('contact-message').value.trim();
+      const honeypot = (document.getElementById('contact-company-website') || {}).value || '';
+
+      const showStatus = (type, text, withEmailFallback) => {
+        statusBox.className = 'p-3.5 rounded-xl text-xs sm:text-sm mb-4 border';
+        if (type === 'success') {
+          statusBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+        } else if (type === 'error') {
+          statusBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+        } else {
+          statusBox.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900');
+        }
+        statusBox.textContent = text;
+
+        if (withEmailFallback) {
+          const subject = encodeURIComponent('Portfolio Inquiry: ' + inquiry + ' (' + name + ')');
+          const body = encodeURIComponent(
+            'Name: ' + name + '\nEmail: ' + email + '\nWebsite: ' + (website || 'Not provided') + '\n\n' + message
+          );
+          const link = document.createElement('a');
+          link.href = 'mailto:adarshps485@gmail.com?subject=' + subject + '&body=' + body;
+          link.className = 'block mt-2 font-bold underline';
+          link.textContent = 'Send by email instead →';
+          statusBox.appendChild(link);
+        }
+      };
+
+      // 1. Client-side checks
+      if (!name || !email || !message) {
+        showStatus('error', 'Please complete your name, email address, and message before submitting.');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showStatus('error', 'Please enter a valid email address.');
+        return;
+      }
+      if (website && !/^https?:\/\//i.test(website)) {
+        website = 'https://' + website;
+      }
+
+      // Honeypot filled = bot. Pretend success, send nothing.
+      if (honeypot) {
+        showStatus('success', 'Thank you! Your inquiry has been sent.');
+        form.reset();
+        return;
+      }
+
+      // 2. PHP cannot run when the page is opened as a local file
+      if (!USE_WEB3FORMS && window.location.protocol === 'file:') {
+        showStatus('error', 'The form only works when the site is opened from a PHP web server (not as a local file).', true);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      showStatus('info', 'Sending your message...');
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30000);
+
+      try {
+        let requestOptions;
+        if (USE_WEB3FORMS) {
+          // Web3Forms: works on any static host, no server code needed
+          requestOptions = {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_ACCESS_KEY,
+              subject: 'New Portfolio Inquiry: ' + inquiry + ' (' + name + ')',
+              from_name: 'Adarsh P S Portfolio',
+              name: name,
+              email: email,
+              'Inquiry Type': inquiry,
+              'Website URL': website || 'Not provided',
+              message: message
+            })
+          };
+        } else {
+          // mailer.php: standard form encoding passes ModSecurity/WAF rules
+          requestOptions = {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+              Accept: 'application/json'
+            },
+            body: new URLSearchParams({ name, email, inquiry, website, message, company_website: honeypot }).toString()
+          };
+        }
+        requestOptions.signal = controller.signal;
+        requestOptions.cache = 'no-store';
+
+        const res = await fetch(CONTACT_FORM_ENDPOINT, requestOptions);
+
+        const rawText = await res.text();
+        let result = null;
+        try {
+          result = JSON.parse(rawText);
+        } catch (parseErr) {
+          // Server sent HTML/PHP source instead of JSON
+          let reason = 'The server returned an unexpected response (HTTP ' + res.status + ').';
+          if (res.status === 404) reason = 'mailer.php was not found on the server. Upload it next to index.html.';
+          else if (rawText.trim().startsWith('<?php')) reason = 'PHP is not running on this hosting, so the form cannot send.';
+          else if (res.status === 405) reason = 'This hosting does not run PHP, so mailer.php cannot send. Add a Web3Forms access key in index.html (see CONTACT FORM SETUP).';
+          console.error('Contact form raw response:', rawText.slice(0, 500));
+          showStatus('error', reason, true);
+          return;
+        }
+
+        if (res.ok && result.success) {
+          showStatus('success', result.message || 'Thank you for reaching out. Your message has been sent successfully.');
+          form.reset();
+        } else {
+          showStatus('error', result.message || ('Error (HTTP ' + res.status + ')'), res.status >= 500);
+        }
+      } catch (err) {
+        const reason = err && err.name === 'AbortError'
+          ? 'The server took too long to respond. Please try again.'
+          : 'Network error while submitting the form. Check your connection and try again.';
+        showStatus('error', reason, true);
+      } finally {
+        clearTimeout(timer);
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHTML;
+        refreshIcons();
+      }
     }
-    statusBox.textContent = text;
-  };
 
-  if (!name || !email || !message) {
-    showStatus('error', 'Please complete your name, email address, and message before submitting.');
-    return;
-  }
-
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Sending...';
-
-  try {
-    const res = await fetch(CONTACT_FORM_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ name, email, inquiry, website, message })
-    });
-
-    const rawText = await res.text();
-    let result;
-    try {
-      result = JSON.parse(rawText);
-    } catch (parseErr) {
-      throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 180) || 'Empty non-JSON response'}`);
-    }
-
-    if (res.ok && result.success) {
-      showStatus('success', result.message || 'Thank you for reaching out. Your message has been sent successfully.');
-      form.reset();
-    } else {
-      showStatus('error', result.message || `Error (HTTP ${res.status})`);
-    }
-  } catch (err) {
-    showStatus('error', err.message || 'Network error while submitting the form.');
-  } finally {
-    submitBtn.disabled = false;
-    submitBtn.innerHTML = originalBtnHTML;
-    refreshIcons();
-  }
-}
     function copyCodeBlock(elementId, buttonEl) {
       try {
         const el = document.getElementById(elementId);
