@@ -1262,120 +1262,6 @@
     </div>
   </section>
 
-  <!-- ======================================================================
-       VIEW 3: TECHNICAL SEO, SCHEMA, SITEMAP & DEPLOYMENT SPECS
-       ====================================================================== -->
-  <section id="view-seo-specs" class="hidden bg-[#F5F3EE] min-h-screen">
-    <div class="bg-gradient-to-b from-[#1683E6] to-[#1174D0] text-white pt-28 pb-14 px-4 sm:px-6 lg:px-8">
-      <div class="max-w-5xl mx-auto">
-        <button
-          type="button"
-          onclick="switchView('home', 'hero')"
-          class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-lg mb-6 transition-colors"
-        >
-          <i data-lucide="arrow-left" class="w-4 h-4"></i>
-          Back to Portfolio
-        </button>
-        <p class="text-xs font-bold uppercase tracking-widest text-[#F6D458] mb-2">
-          Technical SEO &amp; Deployment Blueprint
-        </p>
-        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-tight leading-none">
-          METADATA, SCHEMA, SITEMAP &amp; SETUP
-        </h1>
-      </div>
-    </div>
-
-    <div class="bg-[#1174D0]">
-      <svg viewBox="0 0 1440 90" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" aria-hidden="true" class="w-full h-10 sm:h-16 block pointer-events-none select-none">
-        <path d="M0 90V58C35 58 60 35 102 35C138 35 162 52 195 52C228 52 252 24 298 24C344 24 374 48 416 48C452 48 475 32 518 32C560 32 588 55 634 55C678 55 708 20 760 20C812 20 842 46 888 46C930 46 958 28 1004 28C1050 28 1082 52 1126 52C1168 52 1198 18 1252 18C1306 18 1344 45 1388 45C1414 45 1430 38 1440 34V90H0Z" fill="#F5F3EE" />
-      </svg>
-    </div>
-
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-      <div class="bg-white rounded-2xl border border-slate-200 p-6">
-        <h2 class="text-lg font-bold text-slate-900 mb-4">Pre-Launch Configuration Checklist</h2>
-        <ul class="space-y-2.5 text-sm text-slate-700">
-          <li class="flex items-start gap-2.5">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#1683E6] mt-0.5 shrink-0"></i>
-            <span>Replace <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100">https://your-domain.com</code> in the canonical tag, JSON-LD schema, <code class="font-mono text-xs">robots.txt</code>, and <code class="font-mono text-xs">sitemap.xml</code> with your live domain.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#1683E6] mt-0.5 shrink-0"></i>
-            <span>Place <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100">Adarsh_PS_SEO_Analyst_CV.pdf</code> in your site root directory alongside <code class="font-mono text-xs">index.html</code> so the Download CV buttons serve the PDF directly.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#1683E6] mt-0.5 shrink-0"></i>
-            <span>Set <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-100">CONTACT_FORM_ENDPOINT</code> in the script block at the bottom of <code class="font-mono text-xs">index.html</code> to a Formspree or Web3Forms endpoint to receive live form submissions.</span>
-          </li>
-        </ul>
-      </div>
-
-      <!-- Robots.txt & Sitemap.xml Copyable Blocks -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden shadow-sm">
-          <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900">
-            <div>
-              <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Crawl Directives</span>
-              <span class="ml-2 text-xs text-slate-400 font-mono">robots.txt</span>
-            </div>
-            <button type="button" onclick="copyCodeBlock('code-robots', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">
-              Copy
-            </button>
-          </div>
-          <pre id="code-robots" class="p-4 text-xs sm:text-sm text-slate-200 font-mono overflow-x-auto leading-relaxed">User-agent: *
-Allow: /
-
-Sitemap: https://your-domain.com/sitemap.xml</pre>
-        </div>
-
-        <div class="rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden shadow-sm">
-          <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900">
-            <div>
-              <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">XML Sitemap</span>
-              <span class="ml-2 text-xs text-slate-400 font-mono">sitemap.xml</span>
-            </div>
-            <button type="button" onclick="copyCodeBlock('code-sitemap', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">
-              Copy
-            </button>
-          </div>
-          <pre id="code-sitemap" class="p-4 text-xs sm:text-sm text-slate-200 font-mono overflow-x-auto leading-relaxed">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
-&lt;urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;
-  &lt;url&gt;
-    &lt;loc&gt;https://your-domain.com/&lt;/loc&gt;
-    &lt;lastmod&gt;2026-12-08&lt;/lastmod&gt;
-    &lt;changefreq&gt;monthly&lt;/changefreq&gt;
-    &lt;priority&gt;1.0&lt;/priority&gt;
-  &lt;/url&gt;
-&lt;/urlset&gt;</pre>
-        </div>
-      </div>
-
-      <!-- Static Hosting Deployment Block -->
-      <div class="rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden shadow-sm">
-        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-slate-900">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Deployment Guide</span>
-            <span class="ml-2 text-xs text-slate-400 font-mono">Vercel / Netlify / Cloudflare Pages / GitHub Pages</span>
-          </div>
-          <button type="button" onclick="copyCodeBlock('code-deploy', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">
-            Copy
-          </button>
-        </div>
-        <pre id="code-deploy" class="p-4 text-xs sm:text-sm text-slate-200 font-mono overflow-x-auto leading-relaxed"># Folder Structure for Static Deployment:
-# /portfolio-site
-#   ├── index.html
-#   ├── robots.txt
-#   ├── sitemap.xml
-#   └── Adarsh_PS_SEO_Analyst_CV.pdf
-
-# Deploy instantly via Vercel CLI:
-npx vercel --prod
-
-# Or deploy via Netlify CLI:
-npx netlify-cli deploy --prod --dir=.</pre>
-      </div>
-    </div>
-  </section>
 
   <!-- ======================================================================
        EDITORIAL FOOTER
@@ -1423,8 +1309,8 @@ npx netlify-cli deploy --prod --dir=.</pre>
         <div>
           <p class="font-bold uppercase tracking-wider text-slate-900 mb-3">Portfolio</p>
           <ul class="space-y-2 text-slate-600">
-            <li><button type="button" onclick="switchView('home', 'current-projects')" class="hover:text-[#1683E6]">Current SEO Projects (5)</button></li>
-            <li><button type="button" onclick="switchView('home', 'previous-projects')" class="hover:text-[#1683E6]">Previous Company Projects (7)</button></li>
+            <li><button type="button" onclick="switchView('home', 'current-projects')" class="hover:text-[#1683E6]">Current SEO Projects</button></li>
+            <li><button type="button" onclick="switchView('home', 'previous-projects')" class="hover:text-[#1683E6]">Previous Company Projects</button></li>
             <li><button type="button" onclick="switchView('home', 'industries')" class="hover:text-[#1683E6]">Industries Worked With</button></li>
           </ul>
         </div>
@@ -1444,7 +1330,6 @@ npx netlify-cli deploy --prod --dir=.</pre>
             <li><button type="button" onclick="switchView('resume')" class="hover:text-[#1683E6]">View Attached CV / Resume</button></li>
             <li><a href="tel:+919061597486" class="hover:text-[#1683E6]">+91 9061 597 486</a></li>
             <li><a href="https://www.linkedin.com/in/adarshpsseo/" target="_blank" rel="noopener noreferrer" class="hover:text-[#1683E6]">LinkedIn Profile</a></li>
-            <li><button type="button" onclick="switchView('seo-specs')" class="hover:text-[#1683E6]">Schema, Sitemap &amp; Robots.txt</button></li>
           </ul>
         </div>
       </div>
