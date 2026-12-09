@@ -2277,75 +2277,72 @@
 4. CONTACT FORM & CLIPBOARD UTILITIES
        -------------------------------------------------------------------- */
     async function handleContactFormSubmit(event) {
-      event.preventDefault();
-      const form = document.getElementById('portfolio-contact-form');
-      const submitBtn = form.querySelector('button[type="submit"]');
-      const originalBtnHTML = submitBtn.innerHTML;
+  event.preventDefault();
+  const form = document.getElementById('portfolio-contact-form');
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const originalBtnHTML = submitBtn.innerHTML;
 
-      const name = document.getElementById('contact-name').value.trim();
-      const email = document.getElementById('contact-email').value.trim();
-      const inquiry = document.getElementById('contact-inquiry').value;
-      const website = document.getElementById('contact-website').value.trim();
-      const message = document.getElementById('contact-message').value.trim();
-      const statusBox = document.getElementById('contact-form-status');
+  const name = document.getElementById('contact-name').value.trim();
+  const email = document.getElementById('contact-email').value.trim();
+  const inquiry = document.getElementById('contact-inquiry').value;
+  const website = document.getElementById('contact-website').value.trim();
+  const message = document.getElementById('contact-message').value.trim();
+  const statusBox = document.getElementById('contact-form-status');
 
-      const showStatus = (type, text) => {
-        statusBox.classList.remove(
-          'hidden',
-          'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
-          'bg-rose-50', 'border-rose-200', 'text-rose-800',
-          'bg-sky-50', 'border-sky-200', 'text-sky-900'
-        );
-        if (type === 'success') {
-          statusBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
-        } else if (type === 'error') {
-          statusBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
-        } else {
-          statusBox.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900');
-        }
-        statusBox.textContent = text;
-      };
+  const showStatus = (type, text) => {
+    statusBox.classList.remove(
+      'hidden',
+      'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
+      'bg-rose-50', 'border-rose-200', 'text-rose-800',
+      'bg-sky-50', 'border-sky-200', 'text-sky-900'
+    );
+    if (type === 'success') {
+      statusBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+    } else if (type === 'error') {
+      statusBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+    } else {
+      statusBox.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900');
+    }
+    statusBox.textContent = text;
+  };
 
-      if (!name || !email || !message) {
-        showStatus('error', 'Please complete your name, email address, and message before submitting.');
-        return;
-      }
+  if (!name || !email || !message) {
+    showStatus('error', 'Please complete your name, email address, and message before submitting.');
+    return;
+  }
 
-      if (!CONTACT_FORM_ENDPOINT) {
-        showStatus(
-          'info',
-          'Form preview validated successfully. Configure CONTACT_FORM_ENDPOINT inside index.html to enable live submissions.'
-        );
-        return;
-      }
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Sending...';
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Sending...';
+  try {
+    const res = await fetch(CONTACT_FORM_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ name, email, inquiry, website, message })
+    });
 
-      try {
-        const res = await fetch(CONTACT_FORM_ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name, email, inquiry, website, message })
-        });
-
-        const result = await res.json();
-
-        if (res.ok && result.success) {
-          showStatus('success', result.message || 'Thank you for reaching out. Your message has been sent successfully.');
-          form.reset();
-        } else {
-          showStatus('error', result.message || 'Unable to send your message right now. Please try again or reach out via email.');
-        }
-      } catch (err) {
-        showStatus('error', 'Server error while submitting the form. Ensure mailer.php is running on a PHP-enabled server.');
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalBtnHTML;
-        refreshIcons();
-      }
+    const rawText = await res.text();
+    let result;
+    try {
+      result = JSON.parse(rawText);
+    } catch (parseErr) {
+      throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 180) || 'Empty non-JSON response'}`);
     }
 
+    if (res.ok && result.success) {
+      showStatus('success', result.message || 'Thank you for reaching out. Your message has been sent successfully.');
+      form.reset();
+    } else {
+      showStatus('error', result.message || `Error (HTTP ${res.status})`);
+    }
+  } catch (err) {
+    showStatus('error', err.message || 'Network error while submitting the form.');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalBtnHTML;
+    refreshIcons();
+  }
+}
     function copyCodeBlock(elementId, buttonEl) {
       try {
         const el = document.getElementById(elementId);
