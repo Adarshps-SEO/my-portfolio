@@ -4,15 +4,23 @@ declare(strict_types=1);
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-// Option A: Composer autoloader
-require __DIR__ . '/vendor/autoload.php';
-
-// Option B: Manual PHPMailer files (uncomment these 3 lines and comment out Option A if not using Composer)
-// require __DIR__ . '/PHPMailer/src/Exception.php';
-// require __DIR__ . '/PHPMailer/src/PHPMailer.php';
-// require __DIR__ . '/PHPMailer/src/SMTP.php';
-
 header('Content-Type: application/json; charset=UTF-8');
+
+// Auto-detect Composer or manual PHPMailer installation
+if (file_exists(__DIR__ . '/vendor/autoload.php')) {
+    require __DIR__ . '/vendor/autoload.php';
+} elseif (file_exists(__DIR__ . '/PHPMailer/src/PHPMailer.php')) {
+    require __DIR__ . '/PHPMailer/src/Exception.php';
+    require __DIR__ . '/PHPMailer/src/PHPMailer.php';
+    require __DIR__ . '/PHPMailer/src/SMTP.php';
+} else {
+    http_response_code(500);
+    echo json_encode([
+        'success' => false,
+        'message' => 'PHPMailer library not found on the server. Upload the vendor/ or PHPMailer/src/ directory.'
+    ]);
+    exit;
+}
 
 // 1. Only allow POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -43,7 +51,7 @@ if (!is_array($data)) {
 // 4. Extract and sanitize inputs
 $name    = trim((string)($data['name'] ?? ''));
 $email   = trim((string)($data['email'] ?? ''));
-$inquiry = trim((string)($data['inquiry'] ?? 'General Inquiry'));
+$inquiry = trim((string)($data['inquiry'] ?? $data['inquiryType'] ?? 'General Inquiry'));
 $website = trim((string)($data['website'] ?? ''));
 $message = trim((string)($data['message'] ?? ''));
 
