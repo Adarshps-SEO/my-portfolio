@@ -1071,7 +1071,7 @@
                       Send Inquiry
                     </button>
                     <p class="text-[11px] text-slate-500">
-                      Requires backend/form endpoint setup for live delivery.
+                      Typically responds within 24 hours.
                     </p>
                   </div>
                 </form>
@@ -1345,11 +1345,11 @@
        PORTFOLIO DATA & INTERACTIVE APPLICATION LOGIC
        ====================================================================== -->
   <script>
-    // Optional: Set your Formspree / Web3Forms endpoint here for live contact submissions
-    const CONTACT_FORM_ENDPOINT = '';
+    // Connected to mailer.php in the same directory
+    const CONTACT_FORM_ENDPOINT = 'mailer.php';
 
     /* --------------------------------------------------------------------
-       1. STRUCTURED PORTFOLIO DATA
+1. STRUCTURED PORTFOLIO DATA
        -------------------------------------------------------------------- */
     const SEO_SKILLS = [
       {
@@ -1806,7 +1806,7 @@
     ];
 
     /* --------------------------------------------------------------------
-       2. STATE & VIEW SWITCHING
+2. STATE & VIEW SWITCHING
        -------------------------------------------------------------------- */
     let activeSkillId = 'technical';
     let activePrevFilter = 'All';
@@ -1868,7 +1868,7 @@
     }
 
     /* --------------------------------------------------------------------
-       3. RENDER FUNCTIONS FOR INTERACTIVE SECTIONS
+3. RENDER FUNCTIONS FOR INTERACTIVE SECTIONS
        -------------------------------------------------------------------- */
     function renderSkillsSection() {
       const tabsContainer = document.getElementById('skills-tabs-container');
@@ -2274,19 +2274,28 @@
     }
 
     /* --------------------------------------------------------------------
-       4. CONTACT FORM & CLIPBOARD UTILITIES
+4. CONTACT FORM & CLIPBOARD UTILITIES
        -------------------------------------------------------------------- */
     async function handleContactFormSubmit(event) {
       event.preventDefault();
+      const form = document.getElementById('portfolio-contact-form');
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const originalBtnHTML = submitBtn.innerHTML;
+
       const name = document.getElementById('contact-name').value.trim();
       const email = document.getElementById('contact-email').value.trim();
-      const inquiryType = document.getElementById('contact-inquiry').value;
+      const inquiry = document.getElementById('contact-inquiry').value;
       const website = document.getElementById('contact-website').value.trim();
       const message = document.getElementById('contact-message').value.trim();
       const statusBox = document.getElementById('contact-form-status');
 
       const showStatus = (type, text) => {
-        statusBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-sky-50', 'border-sky-200', 'text-sky-900');
+        statusBox.classList.remove(
+          'hidden',
+          'bg-emerald-50', 'border-emerald-200', 'text-emerald-800',
+          'bg-rose-50', 'border-rose-200', 'text-rose-800',
+          'bg-sky-50', 'border-sky-200', 'text-sky-900'
+        );
         if (type === 'success') {
           statusBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
         } else if (type === 'error') {
@@ -2305,25 +2314,35 @@
       if (!CONTACT_FORM_ENDPOINT) {
         showStatus(
           'info',
-          'Form preview validated successfully. To receive live submissions, connect a form service (such as Formspree or Web3Forms) in CONTACT_FORM_ENDPOINT inside index.html.'
+          'Form preview validated successfully. Configure CONTACT_FORM_ENDPOINT inside index.html to enable live submissions.'
         );
         return;
       }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
 
       try {
         const res = await fetch(CONTACT_FORM_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name, email, inquiryType, website, message })
+          body: JSON.stringify({ name, email, inquiry, website, message })
         });
-        if (res.ok) {
-          showStatus('success', 'Thank you for reaching out. Your message has been sent successfully.');
-          document.getElementById('portfolio-contact-form').reset();
+
+        const result = await res.json();
+
+        if (res.ok && result.success) {
+          showStatus('success', result.message || 'Thank you for reaching out. Your message has been sent successfully.');
+          form.reset();
         } else {
-          showStatus('error', 'Unable to send your message right now. Please try again or reach out via email.');
+          showStatus('error', result.message || 'Unable to send your message right now. Please try again or reach out via email.');
         }
       } catch (err) {
-        showStatus('error', 'Network error while submitting the form. Please verify your endpoint configuration.');
+        showStatus('error', 'Server error while submitting the form. Ensure mailer.php is running on a PHP-enabled server.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalBtnHTML;
+        refreshIcons();
       }
     }
 
@@ -2361,7 +2380,7 @@
     }
 
     /* --------------------------------------------------------------------
-       5. INITIALIZATION ON PAGE LOAD
+5. INITIALIZATION ON PAGE LOAD
        -------------------------------------------------------------------- */
     window.addEventListener('scroll', () => {
       const header = document.getElementById('site-header');
