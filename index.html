@@ -1353,20 +1353,25 @@
        PORTFOLIO DATA & INTERACTIVE APPLICATION LOGIC
        ====================================================================== -->
   <script>
-    /* CONTACT FORM SETUP (works on static hosting — no PHP needed)
-       Default: FormSubmit sends every inquiry to the activated inbox (set up 9 Dec 2026).
-       Optional: paste a Web3Forms access key (https://web3forms.com) to use Web3Forms instead.
-       Only if the site moves to PHP hosting: set FORM_BACKEND = 'php' and upload mailer.php. */
-    // FormSubmit alias of the receiving inbox (hides the real address from spam bots)
+    /* CONTACT FORM SETUP (works on GitHub Pages — no PHP needed)
+       BEST (lands in Inbox): paste the Google Apps Script Web app URL (ends in /exec) below.
+         Setup steps are at the top of google-apps-script.gs.
+       Backup: if no script URL is set, FormSubmit is used (its emails may land in Spam).
+       Optional: a Web3Forms access key also works. PHP hosting only: FORM_BACKEND = 'php'. */
+    const GOOGLE_SCRIPT_URL = 'PASTE_YOUR_GOOGLE_SCRIPT_WEB_APP_URL';
     const CONTACT_RECIPIENT = '3159ed6bf63259aa1f4fedaf32c4dd51';
     const WEB3FORMS_ACCESS_KEY = 'PASTE_YOUR_WEB3FORMS_ACCESS_KEY';
     const FORM_BACKEND = 'auto'; // 'auto' | 'php'
 
     const W3F_KEY = WEB3FORMS_ACCESS_KEY.trim();
+    const GSCRIPT_URL = GOOGLE_SCRIPT_URL.trim();
     const ACTIVE_BACKEND = FORM_BACKEND === 'php'
       ? 'php'
-      : (W3F_KEY && !/^PASTE_/i.test(W3F_KEY) ? 'web3forms' : 'formsubmit');
+      : /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(GSCRIPT_URL)
+        ? 'gscript'
+        : (W3F_KEY && !/^PASTE_/i.test(W3F_KEY) ? 'web3forms' : 'formsubmit');
     const CONTACT_FORM_ENDPOINT = {
+      gscript: GSCRIPT_URL,
       web3forms: 'https://api.web3forms.com/submit',
       formsubmit: 'https://formsubmit.co/' + CONTACT_RECIPIENT,
       php: new URL('mailer.php', window.location.href).toString()
@@ -2455,7 +2460,15 @@
       try {
         const subjectLine = 'New Portfolio Inquiry: ' + inquiry + ' (' + name + ')';
         let requestOptions;
-        if (ACTIVE_BACKEND === 'web3forms') {
+        if (ACTIVE_BACKEND === 'gscript') {
+          // text/plain avoids a CORS preflight, which Google Apps Script doesn't support
+          requestOptions = {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            redirect: 'follow',
+            body: JSON.stringify({ name, email, inquiry, website, message, company_website: honeypot })
+          };
+        } else if (ACTIVE_BACKEND === 'web3forms') {
           requestOptions = {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
